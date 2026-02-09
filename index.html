@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trail Portal - Daily Routine Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">Trail Portal</h1>
+        <span class="subtitle">Daily Routine Dashboard</span>
+      </div>
+      <div class="header-right">
+        <span id="status-indicator" class="status-dot offline"></span>
+        <button id="settings-btn" class="icon-btn" title="Settings">Settings</button>
+      </div>
+    </header>
+
+    <!-- Settings Panel (hidden by default) -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <div class="settings-content">
+        <h2>Settings</h2>
+        <div class="setting-group">
+          <label for="github-token">GitHub Personal Access Token</label>
+          <div class="token-input-wrap">
+            <input type="password" id="github-token" placeholder="ghp_xxxxxxxxxxxx">
+            <button id="toggle-token" class="icon-btn small">Show</button>
+          </div>
+          <p class="hint">Required scopes: <code>repo</code>, <code>workflow</code></p>
+        </div>
+        <div class="setting-group">
+          <label for="github-owner">GitHub Owner (user/org)</label>
+          <input type="text" id="github-owner" placeholder="tanqtrail-arch">
+        </div>
+        <div class="setting-actions">
+          <button id="save-settings" class="btn primary">Save</button>
+          <button id="close-settings" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Quick Stats -->
+      <section class="stats-bar">
+        <div class="stat">
+          <span class="stat-value" id="total-routines">0</span>
+          <span class="stat-label">Routines</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="running-count">0</span>
+          <span class="stat-label">Running</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="today-completed">0</span>
+          <span class="stat-label">Done Today</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="last-update">--</span>
+          <span class="stat-label">Last Update</span>
+        </div>
+      </section>
+
+      <!-- Routine Cards -->
+      <section class="routines-grid" id="routines-grid">
+        <!-- Cards rendered by JS -->
+      </section>
+
+      <!-- Run History -->
+      <section class="history-section">
+        <h2>Recent Runs</h2>
+        <div class="history-list" id="history-list">
+          <p class="empty-state">No runs yet. Click a routine button to start.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="modal-title">Confirm Execution</h3>
+        <p id="modal-description"></p>
+        <div class="modal-prompt">
+          <label>Prompt to Claude Code:</label>
+          <textarea id="modal-prompt-text" rows="4" readonly></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="modal-confirm" class="btn primary">Execute</button>
+          <button id="modal-cancel" class="btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Routine Modal -->
+    <div id="add-modal" class="modal hidden">
+      <div class="modal-content wide">
+        <h3>Add New Routine</h3>
+        <div class="form-grid">
+          <div class="setting-group">
+            <label for="add-name">Name</label>
+            <input type="text" id="add-name" placeholder="Blog Update">
+          </div>
+          <div class="setting-group">
+            <label for="add-icon">Icon (emoji)</label>
+            <input type="text" id="add-icon" placeholder="e.g. newspaper" maxlength="10">
+          </div>
+          <div class="setting-group">
+            <label for="add-repo">Target Repository</label>
+            <input type="text" id="add-repo" placeholder="owner/repo-name">
+          </div>
+          <div class="setting-group">
+            <label for="add-branch">Branch (optional)</label>
+            <input type="text" id="add-branch" placeholder="main">
+          </div>
+          <div class="setting-group full-width">
+            <label for="add-description">Description</label>
+            <input type="text" id="add-description" placeholder="What this routine does">
+          </div>
+          <div class="setting-group full-width">
+            <label for="add-prompt">Claude Code Prompt</label>
+            <textarea id="add-prompt" rows="4" placeholder="The instructions Claude Code will follow..."></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="add-confirm" class="btn primary">Add Routine</button>
+          <button id="add-cancel" class="btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAB: Add Routine -->
+    <button id="add-routine-btn" class="fab" title="Add new routine">+</button>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/github-api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

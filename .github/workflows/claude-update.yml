@@ -1,0 +1,64 @@
+name: Claude Code Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      routine_id:
+        description: 'Routine identifier'
+        required: true
+        type: string
+      routine_name:
+        description: 'Human-readable routine name'
+        required: true
+        type: string
+      prompt:
+        description: 'Prompt for Claude Code to execute'
+        required: true
+        type: string
+      target_repo:
+        description: 'Target repository (owner/repo)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  claude-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.inputs.target_repo }}
+          token: ${{ secrets.CLAUDE_PAT }}
+          fetch-depth: 0
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are performing an automated routine update.
+            Routine: ${{ github.event.inputs.routine_name }}
+
+            Instructions:
+            ${{ github.event.inputs.prompt }}
+
+            Important:
+            - Make changes directly on the current branch
+            - Commit with a clear message prefixed with "[Trail Portal]"
+            - Push your changes when done
+          max_turns: 25
+          timeout_minutes: 30
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Trail Portal Routine Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Routine:** ${{ github.event.inputs.routine_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Target:** ${{ github.event.inputs.target_repo }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
