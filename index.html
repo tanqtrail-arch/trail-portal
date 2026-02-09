@@ -15,33 +15,9 @@
         <span class="subtitle">Daily Routine Dashboard</span>
       </div>
       <div class="header-right">
-        <span id="status-indicator" class="status-dot offline"></span>
-        <button id="settings-btn" class="icon-btn" title="Settings">Settings</button>
+        <span id="today-date"></span>
       </div>
     </header>
-
-    <!-- Settings Panel (hidden by default) -->
-    <div id="settings-panel" class="settings-panel hidden">
-      <div class="settings-content">
-        <h2>Settings</h2>
-        <div class="setting-group">
-          <label for="github-token">GitHub Personal Access Token</label>
-          <div class="token-input-wrap">
-            <input type="password" id="github-token" placeholder="ghp_xxxxxxxxxxxx">
-            <button id="toggle-token" class="icon-btn small">Show</button>
-          </div>
-          <p class="hint">Required scopes: <code>repo</code>, <code>workflow</code></p>
-        </div>
-        <div class="setting-group">
-          <label for="github-owner">GitHub Owner (user/org)</label>
-          <input type="text" id="github-owner" placeholder="tanqtrail-arch">
-        </div>
-        <div class="setting-actions">
-          <button id="save-settings" class="btn primary">Save</button>
-          <button id="close-settings" class="btn">Close</button>
-        </div>
-      </div>
-    </div>
 
     <!-- Main Content -->
     <main class="main">
@@ -52,16 +28,12 @@
           <span class="stat-label">Routines</span>
         </div>
         <div class="stat">
-          <span class="stat-value" id="running-count">0</span>
-          <span class="stat-label">Running</span>
-        </div>
-        <div class="stat">
           <span class="stat-value" id="today-completed">0</span>
           <span class="stat-label">Done Today</span>
         </div>
         <div class="stat">
           <span class="stat-value" id="last-update">--</span>
-          <span class="stat-label">Last Update</span>
+          <span class="stat-label">Last Copy</span>
         </div>
       </section>
 
@@ -70,27 +42,45 @@
         <!-- Cards rendered by JS -->
       </section>
 
-      <!-- Run History -->
+      <!-- Usage Guide -->
+      <section class="guide-section">
+        <h2>How to Use</h2>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <span>Copy the prompt by clicking the button on a routine card</span>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <span>Open Claude Code (Web or CLI)</span>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">3</span>
+            <span>Paste the prompt and let Claude execute</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Run Log -->
       <section class="history-section">
-        <h2>Recent Runs</h2>
+        <h2>Today's Log</h2>
         <div class="history-list" id="history-list">
-          <p class="empty-state">No runs yet. Click a routine button to start.</p>
+          <p class="empty-state">No copies today. Click a routine to start.</p>
         </div>
       </section>
     </main>
 
-    <!-- Confirm Modal -->
-    <div id="confirm-modal" class="modal hidden">
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden">Copied!</div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal hidden">
       <div class="modal-content">
-        <h3 id="modal-title">Confirm Execution</h3>
-        <p id="modal-description"></p>
-        <div class="modal-prompt">
-          <label>Prompt to Claude Code:</label>
-          <textarea id="modal-prompt-text" rows="4" readonly></textarea>
-        </div>
+        <h3 id="modal-title">Prompt Preview</h3>
+        <textarea id="modal-prompt-text" rows="10" readonly></textarea>
         <div class="modal-actions">
-          <button id="modal-confirm" class="btn primary">Execute</button>
-          <button id="modal-cancel" class="btn">Cancel</button>
+          <button id="modal-copy" class="btn primary">Copy & Close</button>
+          <button id="modal-cancel" class="btn">Close</button>
         </div>
       </div>
     </div>
@@ -98,23 +88,26 @@
     <!-- Add Routine Modal -->
     <div id="add-modal" class="modal hidden">
       <div class="modal-content wide">
-        <h3>Add New Routine</h3>
+        <h3 id="add-modal-title">Add New Routine</h3>
         <div class="form-grid">
           <div class="setting-group">
             <label for="add-name">Name</label>
             <input type="text" id="add-name" placeholder="Blog Update">
           </div>
           <div class="setting-group">
-            <label for="add-icon">Icon (emoji)</label>
-            <input type="text" id="add-icon" placeholder="e.g. newspaper" maxlength="10">
-          </div>
-          <div class="setting-group">
-            <label for="add-repo">Target Repository</label>
-            <input type="text" id="add-repo" placeholder="owner/repo-name">
-          </div>
-          <div class="setting-group">
-            <label for="add-branch">Branch (optional)</label>
-            <input type="text" id="add-branch" placeholder="main">
+            <label for="add-icon">Icon</label>
+            <select id="add-icon">
+              <option value="newspaper">newspaper</option>
+              <option value="bar_chart">bar_chart</option>
+              <option value="build">build</option>
+              <option value="code">code</option>
+              <option value="rocket">rocket</option>
+              <option value="book">book</option>
+              <option value="globe">globe</option>
+              <option value="paint">paint</option>
+              <option value="database">database</option>
+              <option value="terminal">terminal</option>
+            </select>
           </div>
           <div class="setting-group full-width">
             <label for="add-description">Description</label>
@@ -122,11 +115,11 @@
           </div>
           <div class="setting-group full-width">
             <label for="add-prompt">Claude Code Prompt</label>
-            <textarea id="add-prompt" rows="4" placeholder="The instructions Claude Code will follow..."></textarea>
+            <textarea id="add-prompt" rows="6" placeholder="Write the instructions for Claude Code..."></textarea>
           </div>
         </div>
         <div class="modal-actions">
-          <button id="add-confirm" class="btn primary">Add Routine</button>
+          <button id="add-confirm" class="btn primary">Save</button>
           <button id="add-cancel" class="btn">Cancel</button>
         </div>
       </div>
@@ -137,7 +130,6 @@
   </div>
 
   <script src="js/config.js"></script>
-  <script src="js/github-api.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
